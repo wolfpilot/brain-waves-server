@@ -1,0 +1,10 @@
+ktor:
+  deployment:
+    port: 8080
+  application:
+    modules:
+      - com.wolfpilot.HttpKt.configureHttp
+      - com.wolfpilot.SerializationKt.configureSerialization
+      - com.wolfpilot.StatusPagesKt.configureStatusPages
+      - com.wolfpilot.WebsocketsKt.configureWebsockets
+      - com.wolfpilot.RoutingKt.configureRouting
