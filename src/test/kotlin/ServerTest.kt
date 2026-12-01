@@ -6,13 +6,10 @@ import io.ktor.server.testing.testApplication
 import kotlin.test.*
 
 class ServerTest {
-
     @Test
-    fun `test root endpoint`() = testApplication {
-        // loads default configuration
+    fun health() = testApplication {
         configure()
-        // verify server root returns 200
-        assertEquals(HttpStatusCode.OK, client.get("/").status)
-    }
 
+        assertEquals(HttpStatusCode.OK, client.get("/health").status)
+    }
 }
