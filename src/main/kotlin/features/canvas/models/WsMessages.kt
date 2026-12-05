@@ -1,4 +1,4 @@
-package com.wolfpilot.models
+package com.wolfpilot.features.canvas.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

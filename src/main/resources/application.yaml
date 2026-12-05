@@ -12,9 +12,9 @@ ktor:
     host: "$HOST:127.0.0.1"
   application:
     modules:
-      - com.wolfpilot.HttpKt.configureHttp
-      - com.wolfpilot.SerializationKt.configureSerialization
-      - com.wolfpilot.StatusPagesKt.configureStatusPages
-      - com.wolfpilot.db.DatabaseKt.configureDatabase
-      - com.wolfpilot.WebsocketsKt.configureWebsockets
-      - com.wolfpilot.RoutingKt.configureRouting
+      - com.wolfpilot.app.plugins.HttpKt.configureHttp
+      - com.wolfpilot.app.plugins.SerializationKt.configureSerialization
+      - com.wolfpilot.app.plugins.StatusPagesKt.configureStatusPages
+      - com.wolfpilot.core.db.DatabaseKt.configureDatabase
+      - com.wolfpilot.app.plugins.WebSocketsKt.configureWebsockets
+      - com.wolfpilot.app.RoutingKt.configureRouting

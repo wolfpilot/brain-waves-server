@@ -1,4 +1,4 @@
-package com.wolfpilot.db
+package com.wolfpilot.core.db
 
 import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.Table

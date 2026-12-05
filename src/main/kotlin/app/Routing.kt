@@ -1,5 +1,6 @@
-package com.wolfpilot
+package com.wolfpilot.app
 
+import com.wolfpilot.app.plugins.allowedOrigins
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.*
