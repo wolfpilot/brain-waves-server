@@ -1,6 +1,11 @@
 app:
   allowedOrigins: "$ALLOWED_ORIGINS:http://localhost:5173"
 
+database:
+  url: "$DATABASE_URL"
+  user: "$DATABASE_USER"
+  password: "$DATABASE_PASSWORD"
+
 ktor:
   deployment:
     port: "$PORT:8080"
@@ -10,5 +15,6 @@ ktor:
       - com.wolfpilot.HttpKt.configureHttp
       - com.wolfpilot.SerializationKt.configureSerialization
       - com.wolfpilot.StatusPagesKt.configureStatusPages
+      - com.wolfpilot.db.DatabaseKt.configureDatabase
       - com.wolfpilot.WebsocketsKt.configureWebsockets
       - com.wolfpilot.RoutingKt.configureRouting
