@@ -22,7 +22,11 @@ class CanvasService(
         return nodeRepository.list(canvasId)
     }
 
+    /**
+     * @throws InvalidNodeException if the node breaks a validation rule.
+     */
     suspend fun saveNode(canvasId: Uuid, node: NodeDto) {
+        node.validate()
         nodeRepository.upsert(canvasId, node)
     }
 
