@@ -5,10 +5,13 @@ import com.wolfpilot.features.canvas.models.ClientMessage
 import com.wolfpilot.features.canvas.models.ServerMessage
 import com.wolfpilot.features.canvas.repositories.CanvasRepository
 import com.wolfpilot.features.canvas.repositories.NodeRepository
+import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.websocket.WebSocketServerSession
+import io.ktor.server.websocket.application
 import io.ktor.server.websocket.sendSerialized
 import io.ktor.server.websocket.webSocket
+import io.ktor.utils.io.CancellationException
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
@@ -42,7 +45,7 @@ fun Route.canvasSocket(
             return@webSocket
         }
 
-        // Sent initial state
+        // Send initial state
         send(ServerMessage.Snapshot(nodeRepository.list(canvasId)))
 
         for (frame in incoming) {
@@ -55,7 +58,28 @@ fun Route.canvasSocket(
                 continue
             }
 
-            send(ServerMessage.Ack(message.requestId))
+            try {
+                when (message) {
+                    is ClientMessage.UpsertNode -> {
+                        nodeRepository.upsert(canvasId, message.node)
+                        send(ServerMessage.Ack(message.requestId))
+                    }
+                    is ClientMessage.DeleteNode -> {
+                        nodeRepository.delete(canvasId, message.id)
+                        send(ServerMessage.Ack(message.requestId))
+                    }
+                }
+            } catch (e: IllegalArgumentException) {
+                val errMessage = e.message ?: "Invalid node"
+
+                send(ServerMessage.Error(message.requestId, errMessage))
+            } catch (e: CancellationException) {
+                // Throw again, don't treat coroutine cancellation as an error.
+                throw e
+            } catch (e: Exception) {
+                application.log.error("Failed to handle ${message::class.simpleName}", e)
+                send(ServerMessage.Error(message.requestId, "Internal server error"))
+            }
         }
     }
 }
