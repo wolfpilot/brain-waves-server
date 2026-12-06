@@ -1,13 +1,19 @@
 package com.wolfpilot.features.canvas.routes.ws
 
+import com.wolfpilot.core.serialization.AppJson
+import com.wolfpilot.features.canvas.models.ClientMessage
 import com.wolfpilot.features.canvas.models.ServerMessage
 import com.wolfpilot.features.canvas.repositories.CanvasRepository
+import com.wolfpilot.features.canvas.repositories.NodeRepository
 import io.ktor.server.routing.Route
 import io.ktor.server.websocket.WebSocketServerSession
 import io.ktor.server.websocket.sendSerialized
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.CloseReason
+import io.ktor.websocket.Frame
 import io.ktor.websocket.close
+import io.ktor.websocket.readText
+import kotlinx.serialization.SerializationException
 import kotlin.uuid.Uuid
 
 /**
@@ -19,15 +25,37 @@ private suspend fun WebSocketServerSession.send(message: ServerMessage) =
 
 fun Route.canvasSocket(
     canvasRepository: CanvasRepository,
+    nodeRepository: NodeRepository,
 ) {
     webSocket("/canvases/{canvasId}") {
-        val canvasId = runCatching { Uuid.parse(call.parameters["canvasId"]!!) }.getOrNull()
-        if (canvasId == null || !canvasRepository.checkExists(canvasId)) {
-            close(CloseReason(4404, "Canvas not found"))
+        val canvasIdParam = call.parameters["canvasId"]
 
+        val canvasId = try {
+            Uuid.parse(canvasIdParam!!)
+        } catch (_: Exception) {
+            close(CloseReason(4400, "Invalid canvas ID: [$canvasIdParam]"))
             return@webSocket
         }
 
-        send(ServerMessage.Ack("YEZ"))
+        if (!canvasRepository.checkExists(canvasId)) {
+            close(CloseReason(4404, "Canvas not found"))
+            return@webSocket
+        }
+
+        // Sent initial state
+        send(ServerMessage.Snapshot(nodeRepository.list(canvasId)))
+
+        for (frame in incoming) {
+            if (frame !is Frame.Text) continue
+
+            val message = try {
+                AppJson.decodeFromString<ClientMessage>(frame.readText())
+            } catch (e: SerializationException) {
+                send(ServerMessage.Error(null, "Invalid message"))
+                continue
+            }
+
+            send(ServerMessage.Ack(message.requestId))
+        }
     }
 }

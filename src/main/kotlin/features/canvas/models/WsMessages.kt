@@ -23,15 +23,17 @@ data class NodeDto(
 
 @Serializable
 sealed interface ClientMessage {
+    val requestId: String
+
     @Serializable @SerialName("node.upsert")
     data class UpsertNode(
-        val requestId: String,
+        override val requestId: String,
         val node: NodeDto
     ) : ClientMessage
 
     @Serializable @SerialName("node.delete")
     data class DeleteNode(
-        val requestId: String,
+        override val requestId: String,
         val id: Uuid
     ) : ClientMessage
 }
