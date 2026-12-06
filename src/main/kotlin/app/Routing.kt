@@ -3,7 +3,6 @@ package com.wolfpilot.app
 import com.wolfpilot.app.plugins.WebSocketValidateOrigin
 import com.wolfpilot.app.plugins.allowedOrigins
 import com.wolfpilot.features.canvas.repositories.CanvasRepository
-import com.wolfpilot.features.canvas.repositories.NodeRepository
 import com.wolfpilot.features.canvas.routes.ws.canvasSocket
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.*
@@ -16,7 +15,6 @@ fun Application.configureRouting() {
     val allowedOrigins = allowedOrigins()
 
     val canvasRepository = CanvasRepository()
-    val nodeRepository = NodeRepository()
 
     routing {
         get("/health") {
@@ -32,7 +30,7 @@ fun Application.configureRouting() {
                 outgoing.send(Frame.Text("OK"))
             }
 
-            canvasSocket(canvasRepository, nodeRepository, allowedOrigins)
+            canvasSocket(canvasRepository)
         }
     }
 }
