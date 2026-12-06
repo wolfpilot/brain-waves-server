@@ -1,6 +1,8 @@
 # Brain Waves - Server
 
-A Kotlin + Ktor server for Brain Waves, a Miro/Figma-like canvas app. Very much a work in progress!
+A Kotlin + Ktor server for Brain Waves, a Miro/Figma-like canvas app.
+
+<h3 align="center"><b> >>> Work In Progress <<< </b></h3>
 
 ## Table of contents
 
