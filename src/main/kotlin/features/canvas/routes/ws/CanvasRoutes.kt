@@ -3,8 +3,9 @@ package com.wolfpilot.features.canvas.routes.ws
 import com.wolfpilot.core.serialization.AppJson
 import com.wolfpilot.features.canvas.models.ClientMessage
 import com.wolfpilot.features.canvas.models.ServerMessage
-import com.wolfpilot.features.canvas.repositories.CanvasRepository
-import com.wolfpilot.features.canvas.repositories.NodeRepository
+import com.wolfpilot.features.canvas.services.CanvasException
+import com.wolfpilot.features.canvas.services.CanvasNotFoundException
+import com.wolfpilot.features.canvas.services.CanvasService
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.websocket.WebSocketServerSession
@@ -26,10 +27,7 @@ import kotlin.uuid.Uuid
 private suspend fun WebSocketServerSession.send(message: ServerMessage) =
     sendSerialized<ServerMessage>(message)
 
-fun Route.canvasSocket(
-    canvasRepository: CanvasRepository,
-    nodeRepository: NodeRepository,
-) {
+fun Route.canvasSocket(canvasService: CanvasService) {
     webSocket("/canvases/{canvasId}") {
         val canvasIdParam = call.parameters["canvasId"]
 
@@ -40,13 +38,15 @@ fun Route.canvasSocket(
             return@webSocket
         }
 
-        if (!canvasRepository.checkExists(canvasId)) {
+        val nodes = try {
+            canvasService.loadNodes(canvasId)
+        } catch (_: CanvasNotFoundException) {
             close(CloseReason(4404, "Canvas not found"))
             return@webSocket
         }
 
         // Send initial state
-        send(ServerMessage.Snapshot(nodeRepository.list(canvasId)))
+        send(ServerMessage.Snapshot(nodes))
 
         for (frame in incoming) {
             if (frame !is Frame.Text) continue
@@ -61,18 +61,17 @@ fun Route.canvasSocket(
             try {
                 when (message) {
                     is ClientMessage.UpsertNode -> {
-                        nodeRepository.upsert(canvasId, message.node)
+                        canvasService.saveNode(canvasId, message.node)
                         send(ServerMessage.Ack(message.requestId))
                     }
                     is ClientMessage.DeleteNode -> {
-                        nodeRepository.delete(canvasId, message.id)
+                        canvasService.deleteNode(canvasId, message.id)
                         send(ServerMessage.Ack(message.requestId))
                     }
                 }
-            } catch (e: IllegalArgumentException) {
-                val errMessage = e.message ?: "Invalid node"
-
-                send(ServerMessage.Error(message.requestId, errMessage))
+            } catch (e: CanvasException) {
+                // Expected problems, e.g. an invalid node: tell the client which request failed
+                send(ServerMessage.Error(message.requestId, e.message ?: "Request failed"))
             } catch (e: CancellationException) {
                 // Throw again, don't treat coroutine cancellation as an error.
                 throw e
