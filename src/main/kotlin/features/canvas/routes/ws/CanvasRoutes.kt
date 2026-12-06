@@ -3,18 +3,19 @@ package com.wolfpilot.features.canvas.routes.ws
 import com.wolfpilot.features.canvas.models.ServerMessage
 import com.wolfpilot.features.canvas.repositories.CanvasRepository
 import io.ktor.server.routing.Route
+import io.ktor.server.websocket.WebSocketServerSession
+import io.ktor.server.websocket.sendSerialized
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.CloseReason
-import io.ktor.websocket.Frame
-import io.ktor.websocket.WebSocketSession
 import io.ktor.websocket.close
-import kotlinx.serialization.json.Json
 import kotlin.uuid.Uuid
 
-private val json = Json { ignoreUnknownKeys = true }
-
-private suspend fun WebSocketSession.sendMessage(message: ServerMessage) =
-    send(Frame.Text(json.encodeToString<ServerMessage>(message)))
+/**
+ * Always serialise as the sealed `ServerMessage` type, so the `"type"` field is included.
+ * Sending a subtype directly (e.g. `Ack`) would leave it out.
+ */
+private suspend fun WebSocketServerSession.send(message: ServerMessage) =
+    sendSerialized<ServerMessage>(message)
 
 fun Route.canvasSocket(
     canvasRepository: CanvasRepository,
@@ -27,6 +28,6 @@ fun Route.canvasSocket(
             return@webSocket
         }
 
-        sendMessage(ServerMessage.Ack("YEZ"))
+        send(ServerMessage.Ack("YEZ"))
     }
 }
