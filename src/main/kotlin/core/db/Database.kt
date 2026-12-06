@@ -1,4 +1,4 @@
-package com.wolfpilot.db
+package com.wolfpilot.core.db
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource

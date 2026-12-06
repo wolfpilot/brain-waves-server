@@ -1,5 +1,6 @@
-package com.wolfpilot.db
+package com.wolfpilot.core.db
 
+import com.wolfpilot.features.canvas.models.NodeType
 import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
@@ -15,8 +16,6 @@ object Canvases : Table("canvases") {
 }
 
 object Nodes : Table("nodes") {
-    enum class NodeType { RECTANGLE, CIRCLE }
-
     val id = uuid("id")
     val canvasId = uuid("canvas_id").references(
         Canvases.id,

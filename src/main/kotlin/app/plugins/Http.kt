@@ -1,4 +1,4 @@
-package com.wolfpilot
+package com.wolfpilot.app.plugins
 
 import io.ktor.server.application.*
 import io.ktor.http.*
