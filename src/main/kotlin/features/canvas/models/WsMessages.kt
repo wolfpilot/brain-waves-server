@@ -25,6 +25,12 @@ data class NodeDto(
 sealed interface ClientMessage {
     val requestId: String
 
+    @Serializable @SerialName("canvas.load")
+    data class LoadCanvas(
+        override val requestId: String,
+        val canvasId: Uuid
+    ) : ClientMessage
+
     @Serializable @SerialName("node.upsert")
     data class UpsertNode(
         override val requestId: String,
@@ -42,6 +48,7 @@ sealed interface ClientMessage {
 sealed interface ServerMessage {
     @Serializable @SerialName("canvas.snapshot")
     data class Snapshot(
+        val requestId: String,
         val nodes: List<NodeDto>
     ) : ServerMessage
 
