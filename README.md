@@ -29,13 +29,13 @@ The code is organised by feature, with each one split into routes, services and 
 ## Features (done)
 
 - Canvas
-  - Load all nodes of a canvas on connect
+  - Load all nodes of a canvas on request
   - Create, update and delete nodes
   - Node validation
 - WebSockets
   - Origin check before the handshake
   - Request / response matching via a client-generated `requestId`
-  - Custom close codes (`4400` invalid canvas ID, `4404` canvas not found)
+  - A single connection for the whole app, with errors sent as replies instead of closing it
 - Database
   - Versioned migrations with Flyway
   - Local Postgres via Docker Compose
@@ -76,18 +76,24 @@ The code is organised by feature, with each one split into routes, services and 
 
 ```
 GET  /health                    Server status
+WS   /ws                        App connection, e.g. canvas sync
 WS   /ws/health                 WebSocket status
-WS   /ws/canvases/{canvasId}    Canvas sync
 ```
 
 All WebSocket routes check the `Origin` header against `ALLOWED_ORIGINS`. Browsers send it automatically, while other clients (e.g. Postman) need to set it manually.
 
 ### Messages
 
-After connecting to `/ws/canvases/{canvasId}`, the server sends a snapshot of the canvas:
+After connecting to `/ws`, load a canvas first:
 
 ```json
-{ "type": "canvas.snapshot", "nodes": [] }
+{ "type": "canvas.load", "requestId": "req-0", "canvasId": "00000000-0000-0000-0000-000000000001" }
+```
+
+The server replies with a snapshot of the canvas. Node messages sent afterwards apply to this canvas:
+
+```json
+{ "type": "canvas.snapshot", "requestId": "req-0", "nodes": [] }
 ```
 
 Create or update a node:
@@ -120,6 +126,8 @@ Each request is answered with either an `ack` or an `error`, carrying the same `
 { "type": "ack", "requestId": "req-1" }
 { "type": "error", "requestId": "req-1", "message": "Width and height must be positive" }
 ```
+
+If the server can't read a message at all (e.g. invalid JSON), the `error` has `"requestId": null`.
 
 Note that `x` and `y` are the centre of a node. Circles are stored as `width = height = 2 × radius`.
 
