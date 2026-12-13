@@ -13,3 +13,5 @@ sealed class CanvasException(message: String) : Exception(message)
 class CanvasNotFoundException(canvasId: Uuid) : CanvasException("Canvas not found: $canvasId")
 
 class InvalidNodeException(message: String) : CanvasException(message)
+
+class NoCanvasLoadedException : CanvasException("No canvas loaded")
