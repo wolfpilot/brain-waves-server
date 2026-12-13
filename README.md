@@ -117,7 +117,7 @@ Create or update a node:
 Delete a node:
 
 ```json
-{ "type": "node.delete", "requestId": "req-2", "id": "6f1c2a4e-0b7d-4e1a-9c3f-2d8e5a7b1c90" }
+{ "type": "node.delete", "requestId": "req-2", "nodeId": "6f1c2a4e-0b7d-4e1a-9c3f-2d8e5a7b1c90" }
 ```
 
 Each request is answered with either an `ack` or an `error`, carrying the same `requestId`:

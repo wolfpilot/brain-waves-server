@@ -40,7 +40,7 @@ sealed interface ClientMessage {
     @Serializable @SerialName("node.delete")
     data class DeleteNode(
         override val requestId: String,
-        val id: Uuid
+        val nodeId: Uuid
     ) : ClientMessage
 }
 

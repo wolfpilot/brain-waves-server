@@ -54,7 +54,7 @@ fun Route.canvasSocket(canvasService: CanvasService) {
                         send(ServerMessage.Ack(message.requestId))
                     }
                     is ClientMessage.DeleteNode -> {
-                        canvasService.deleteNode(canvasId ?: throw NoCanvasLoadedException(), message.id)
+                        canvasService.deleteNode(canvasId ?: throw NoCanvasLoadedException(), message.nodeId)
                         send(ServerMessage.Ack(message.requestId))
                     }
                 }
