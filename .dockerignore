@@ -1,0 +1,14 @@
+# Secrets
+.env
+.env.*
+!.env.sample
+
+# Build output and caches
+build/
+.gradle/
+.kotlin/
+
+# Tooling
+.git/
+.idea/
+*.iml
